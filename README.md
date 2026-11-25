@@ -1,41 +1,60 @@
-# Development, Validation, and Deployment of a Machine Learning Risk Calculator for 30-Day Complications after disease-directed breast surgery
+# Machine Learning Risk Prediction for 30-Day Complications After Breast Cancer Surgery
 
 ## Description
-This project implements five machine learning models (Logistic Regression, XGBoost, LightGBM, Neural Network, and Stacked Generalization) to predict 30-day postoperative complications (Surgical-related, Medical-related, Mortality, Unplanned Reoperation, Venous Thromboembolism) in mastectomy, mastectomy with immediate reconstruction, and delayed breast reconstruction/revision patients found in the American College of Surgeons National Surgical Quality Improvement Program (ACS-NSQIP) dataset spanning 2008-2024.
+
+This project investigates the development of interpretable machine learning models for predicting major 30-day postoperative complications following mastectomy, mastectomy with immediate reconstruction, and delayed breast reconstruction or revision surgery in patients with breast cancer. Using a cohort of approximately 367,000 patients from the ACS-NSQIP registry, five model families (logistic regression, XGBoost, LightGBM, neural networks, and stacked ensembles) were developed using 2014–2023 data and temporally evaluated using 2024 data across 11 candidate outcomes.
+
+Preliminary exploratory analyses, not included in this repository, examined how feature selection, temporal data coverage, and cohort composition affected predictive performance, with particular emphasis on clinically meaningful risk stratification. Further model development, temporal validation using 2025 ACS-NSQIP data, and benchmarking against the ACS-NSQIP Surgical Risk Calculator are planned.
 
 ## Associated Risk Calculator
-A web application was developed to deploy calibrated XGBoost models for Surgical, Medical, Unplanned Reoperation, Venous Thromboembolism, and LightGBM for Mortality. The interface can be found [here](https://pro-breast.streamlit.app/).
-The app may also be run locally with command `uv run streamlit run app/base_app.py`, once all [Installation Steps](#installation) are completed.
 
+PRO-Breast is a preliminary interactive deployment of calibrated gradient-boosted tree models for four postoperative outcomes:
+
+- Any complication
+- Serious complications
+- Surgical site infection
+- Unplanned reoperation
+
+The currently deployed models are preliminary and pending further validation. The interface is available at [PRO-Breast](https://pro-breast.streamlit.app/).
 
 ### Features
-- Select any available outcome from the sidebar
-- Input patient values into appropriate fields (all features used as model inputs)
-- View results:
-  - Risk bin allocation
-  - Feature contribution via regularized SHAP explanation values
-  - Calibrated risk probability
-  - Percentile of model output relative to all test cohort patients
-  - View imputed numerical values as appropriate
 
-## Project layout
-### Included directories
-- `notebooks/`: end-to-end machine learning workflows 
-  - data cleaning, preprocessing, tuning, training, evaluation, feature importance, and figure/table generation
-  - assumes access to files in `data/` and `models/`
+- Outcome-specific risk prediction with interactive patient and surgical inputs
+- Individualized, calibrated risk probabilities
+- Risk stratification into four interpretable groups (Very Low, Low, Moderate, and High)
+- Observed event rates and probability thresholds for each risk group
+- Percentile rankings relative to the temporal evaluation cohort
+- Individualized feature contributions visualized using regularized SHAP values
+- Transparent handling of missing numerical inputs, with imputed values explicitly flagged and displayed
 
-- `src/`: reusable functions shared across the project
-- `app/`: all code related to interface
-  - `base_app.py`: source code for calculator interface
-  - `.streamlit/`: Interface styling
-  - `deployment_prep.ipynb`: helper file to copy relevant data into `app/`
-  - `display_functions.py`: helper file containing modules displayed on interface
+## Project Layout
 
-### Omitted directories
-- ```data/```: raw + processed data, preprocessing pipelines
-- ```models/```: raw trained and calibrated models for each outcome
-- ```logs/```: logged data produced during model tuning
-- ```results/```: figures and tables
+### Included Directories
+
+- `notebooks/`: End-to-end machine learning workflows
+  - Data cleaning, preprocessing, hyperparameter tuning, training, evaluation, feature importance analysis, and figure/table generation
+  - Requires access to relevant files in `data/` and `models/`
+- `src/`: Reusable functions and project configuration
+- `app/`: Risk calculator implementation
+  - `base_app.py`: Main calculator interface
+  - `.streamlit/`: Streamlit configuration and styling
+  - `deployment_prep.ipynb`: Preparation of artifacts required for deployment
+  - `display_functions.py`: Reusable interface components
+
+### Omitted Directories
+
+- `data/`: Raw and processed data, preprocessing pipelines
+- `models/`: Trained and calibrated models for each outcome
+- `logs/`: Hyperparameter tuning logs
+- `results/`: Generated figures and tables
+
+## Data Availability and Reproducibility
+
+Patient-level ACS-NSQIP data are not included in this repository and must be obtained independently through [the appropriate data access process](https://www.facs.org/quality-programs/data-and-registries/acs-nsqip/). 
+
+The repository provides the code used for data processing, model development, evaluation, and calculator implementation. Reproducing the analyses requires access to the necessary datasets and generation of the corresponding preprocessing and model artifacts.
+
+Despite consistent random seeds throughout the project, minor numerical differences may arise across operating systems, hardware architectures, software environments, and numerical solvers.
 
 ## Installation
 
@@ -45,7 +64,7 @@ Ensure you have [uv](https://docs.astral.sh/uv/getting-started/installation/) in
 ### Steps
 1. Clone this repository with HTTPS or SSH:
 
-- Using HTTPS (**recommemnded for simplicity**):
+- Using HTTPS (**recommended for simplicity**):
 ```
 git clone https://github.com/AnthonyMatarr/ML-Breast-Pred.git
 ```
@@ -57,33 +76,28 @@ git clone git@github.com:AnthonyMatarr/ML-Breast-Pred.git
 ```
 cd ML-Breast-Pred
 ```
-3. Ensure data/object integrity and consistency
-```
-git fsck --full
-```
-4. Sync environment from pyproject.toml and uv.lock files:
+3. Sync environment from pyproject.toml and uv.lock files:
 ```
 uv sync --locked
 ```
 
 ## Usage
-1. Adjust BASE_PATH in src/config.py to the absolute path to the root directory of ML-Breast-Pred, for example:
-```
-BASE_PATH = Path("/Users/<user_name>/Downloads/ML-Breast-Pred")
-```
-2. Run notebooks
-  - Notebooks are numbered by stage, but assuming necessary data is available, can be run on their own
-  - **NOTE**: Due to OS/architecture differences and solver choices, despite a consistent random state/seed used throughout the project, minor numerical deviations from the manuscript may occur in model tuning/training/evaluation and SHAP values
 
+1. Set `BASE_PATH` in `src/config.py` to the absolute path of the repository root.
+2. Obtain the required data and place them in the appropriate directories.
+3. Execute the notebooks in their numbered order.
+
+Individual notebooks can also be executed independently, provided the required input data and artifacts from preceding stages are available.
     
-## Custom Modifications
-- [MLstakit](https://github.com/Brritany/MLstatkit) was forked and slightly altered, with some code appended to `MLstatkit/metrics.py` and `MLstatkit/ci.py` to add bin event rate, ICI, and Brier functionality.
-- This change should be consistent once the repo is cloned and `uv sync --locked` is run, however to view these changes or ensure their consistency, the forked repo can be found [here](https://github.com/AnthonyMatarr/MLstatkit), or in the project directory at:
-```
-/.venv/lib/python3.12/site-packages/MLstatkit/
-```
-## License: MIT
-- Code licensed under MIT
-- No patient data are included
+## Modified Dependencies
+
+This project uses a modified fork of [MLstatkit](https://github.com/Brritany/MLstatkit), extending its statistical evaluation functionality to include risk-group event rates, the integrated calibration index (ICI), and the Brier score.
+
+The modifications are available in the [forked repository](https://github.com/AnthonyMatarr/MLstatkit), primarily in `MLstatkit/metrics.py` and `MLstatkit/ci.py`.
+
+The modified dependency is installed through the project's locked environment using `uv sync --locked`.
+
+## License
+The project code is licensed under the MIT License. No patient-level data are included in this repository.
 
 
