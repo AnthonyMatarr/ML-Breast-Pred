@@ -4,7 +4,7 @@
 
 This project investigates the development of interpretable machine learning models for predicting major 30-day postoperative complications following mastectomy, mastectomy with immediate reconstruction, and delayed breast reconstruction or revision surgery in patients with breast cancer. Using a cohort of approximately 367,000 patients from the ACS-NSQIP registry, five model families (logistic regression, XGBoost, LightGBM, neural networks, and stacked ensembles) were developed using 2014–2023 data and temporally evaluated using 2024 data across 11 candidate outcomes.
 
-Preliminary exploratory analyses, not included in this repository, examined how feature selection, temporal data coverage, and cohort composition affected predictive performance, with particular emphasis on clinically meaningful risk stratification. Further model development, temporal validation using 2025 ACS-NSQIP data, and benchmarking against the ACS-NSQIP Surgical Risk Calculator are planned.
+Preliminary exploratory analyses (`notebooks/02_feat_eng.ipynb`) examined how feature selection, temporal data coverage, and cohort composition affected predictive performance, with particular emphasis on clinically meaningful risk stratification. Further model development, temporal validation using 2025 ACS-NSQIP data, and benchmarking against the ACS-NSQIP Surgical Risk Calculator are planned.
 
 ## Associated Risk Calculator
 
