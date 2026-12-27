@@ -34,7 +34,16 @@ def log(msg):
     print(f"[{timestamp}] {msg}")
 
 
-def import_raw_data_dict(import_dir, verbose=False):
+def import_raw_data_dict(import_dir, years, verbose=False):
+    """
+    Imports raw dfs as a dict
+
+    Params
+    ------
+    years: tuple
+        First element-- min year (inclusive)
+        Second element-- max year (inclusive)
+    """
     data_dict = {}
     for file in import_dir.iterdir():
         file_name = file.stem
@@ -43,6 +52,10 @@ def import_raw_data_dict(import_dir, verbose=False):
             print(f"Got directory: {file_name}, skipping...")
             continue
         if file_ext == ".parquet":
+            year = int(file_name.split("_")[-1])
+            if year < years[0] or year > years[1]:
+                print(f"Year: {year} not in range {years}, skipping...")
+                continue
             if verbose:
                 print(f"Working on file: {file_name}...")
             file_import = pd.read_parquet(file)
@@ -52,7 +65,10 @@ def import_raw_data_dict(import_dir, verbose=False):
             )
             continue
         data_dict[file_name] = file_import
-    assert len(data_dict) == 17
+    expected_size = years[1] - years[0] + 1
+    assert (
+        len(data_dict) == expected_size
+    ), f"""Expected size: {len(data_dict)}; Got: {expected_size}"""
     return data_dict
 
 
